@@ -52,14 +52,14 @@ const processarMensagem = async (req, res) => {
     console.log(`📩 [${de}] "${corpo}"`);
 
     if (['MENU','INICIO','OLA','OLÁ','START'].includes(corpo.toUpperCase())) await limparSessao(de);
-    if (corpo.toUpperCase() === 'AJUDA') return enviarAjuda(de);
+    if (corpo.toUpperCase() === 'AJUDA') return await enviarAjuda(de);
 
     const sessao = await getSessao(de);
     let aluno = await Aluno.findOne({ whatsapp: de });
 
     // Novo utilizador
     if (!aluno && !['registo_classe','registo_plano','registo_materias','registo_manuais'].includes(sessao.estado)) {
-      return iniciarRegisto(de, nomeWA, sessao);
+      return await iniciarRegisto(de, nomeWA, sessao);
     }
 
     if (aluno) {
@@ -68,29 +68,29 @@ const processarMensagem = async (req, res) => {
     }
 
     // Estados de registo
-    if (sessao.estado === 'registo_classe')   return processarClasse(de, corpo, sessao, nomeWA);
-    if (sessao.estado === 'registo_plano')    return processarPlano(de, corpo, sessao);
-    if (sessao.estado === 'registo_materias') return processarMaterias(de, corpo, sessao);
-    if (sessao.estado === 'registo_manuais')  return processarManualMateria(de, corpo, sessao);
+    if (sessao.estado === 'registo_classe')   return await processarClasse(de, corpo, sessao, nomeWA);
+    if (sessao.estado === 'registo_plano')    return await processarPlano(de, corpo, sessao);
+    if (sessao.estado === 'registo_materias') return await processarMaterias(de, corpo, sessao);
+    if (sessao.estado === 'registo_manuais')  return await processarManualMateria(de, corpo, sessao);
 
     // Comandos principais
     const cmd = corpo.toUpperCase();
-    if (cmd === 'LICAO'     || cmd === '1') return enviarLicaoDia(de, aluno);
-    if (cmd === 'QUIZ'      || cmd === '2') return iniciarQuiz(de, aluno, sessao);
-    if (cmd === 'DUVIDA'    || cmd === '3') return iniciarTutor(de, aluno, sessao);
-    if (cmd === 'PROGRESSO' || cmd === '4') return mostrarProgresso(de, aluno);
-    if (cmd === 'RANKING'   || cmd === '5') return mostrarRanking(de, aluno);
-    if (cmd === 'PAGAMENTO' || cmd === '6') return mostrarPagamento(de, aluno);
-    if (cmd === 'MANUAIS'   || cmd === '7') return mostrarManuais(de, aluno);
+    if (cmd === 'LICAO'     || cmd === '1') return await enviarLicaoDia(de, aluno);
+    if (cmd === 'QUIZ'      || cmd === '2') return await iniciarQuiz(de, aluno, sessao);
+    if (cmd === 'DUVIDA'    || cmd === '3') return await iniciarTutor(de, aluno, sessao);
+    if (cmd === 'PROGRESSO' || cmd === '4') return await mostrarProgresso(de, aluno);
+    if (cmd === 'RANKING'   || cmd === '5') return await mostrarRanking(de, aluno);
+    if (cmd === 'PAGAMENTO' || cmd === '6') return await mostrarPagamento(de, aluno);
+    if (cmd === 'MANUAIS'   || cmd === '7') return await mostrarManuais(de, aluno);
 
     // Estados activos
-    if (sessao.estado === 'quiz_ativo')          return processarRespostaQuiz(de, corpo, aluno, sessao);
-    if (sessao.estado === 'tutor_ativo')         return processarTutor(de, corpo, aluno, sessao);
-    if (sessao.estado === 'aguardar_exercicio')  return processarRespostaExercicio(de, corpo, aluno, sessao);
-    if (sessao.estado === 'trocar_manual')       return processarTrocaManual(de, corpo, aluno, sessao);
+    if (sessao.estado === 'quiz_ativo')          return await processarRespostaQuiz(de, corpo, aluno, sessao);
+    if (sessao.estado === 'tutor_ativo')         return await processarTutor(de, corpo, aluno, sessao);
+    if (sessao.estado === 'aguardar_exercicio')  return await processarRespostaExercicio(de, corpo, aluno, sessao);
+    if (sessao.estado === 'trocar_manual')       return await processarTrocaManual(de, corpo, aluno, sessao);
 
     // Fallback — tutor IA
-    return processarTutor(de, corpo, aluno, sessao);
+    return await processarTutor(de, corpo, aluno, sessao);
   } catch (err) {
     console.error('❌ Erro webhook:', err);
   }
