@@ -2,7 +2,7 @@ const Aluno = require('../models/Aluno');
 const { Quiz, Tentativa } = require('../models/Quiz');
 const Conteudo = require('../models/Conteudo');
 const Sessao = require('../models/Sessao');
-const { enviarMensagem, enviarQuiz } = require('../services/twilioService');
+const { enviarMensagem, enviarQuiz } = require('../services/whatsappService');
 const { responderDuvida, corrigirExercicio } = require('../services/aiService');
 
 // Sessões persistentes no MongoDB
@@ -38,11 +38,16 @@ const obterQuotaTutor = (aluno) => {
 
 // ─── HANDLER PRINCIPAL ───
 const processarMensagem = async (req, res) => {
-  res.status(200).send('<Response></Response>');
+  res.sendStatus(200);
   try {
-    const corpo   = req.body.Body?.trim() || '';
-    const de      = req.body.From?.replace('whatsapp:', '') || '';
-    const nomeWA  = req.body.ProfileName || 'Aluno';
+    // Formato do webhook da Meta (WhatsApp Cloud API)
+    const value    = req.body.entry?.[0]?.changes?.[0]?.value;
+    const mensagem = value?.messages?.[0];
+    if (!mensagem) return; // ex: confirmação de entrega/leitura — não é uma mensagem do utilizador
+
+    const corpo   = mensagem.text?.body?.trim() || '';
+    const de      = mensagem.from ? `+${mensagem.from}` : '';
+    const nomeWA  = value.contacts?.[0]?.profile?.name || 'Aluno';
     if (!de || !corpo) return;
     console.log(`📩 [${de}] "${corpo}"`);
 

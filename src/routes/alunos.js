@@ -3,7 +3,7 @@ const router = express.Router();
 const Aluno = require('../models/Aluno');
 const Pagamento = require('../models/Pagamento');
 const { protect } = require('../middleware/auth');
-const { enviarMensagem, enviarLembretePagamento } = require('../services/twilioService');
+const { enviarMensagem, enviarLembretePagamento } = require('../services/whatsappService');
 
 // Todos os endpoints protegidos
 router.use(protect);

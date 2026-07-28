@@ -5,7 +5,7 @@ const Conteudo = require('../models/Conteudo');
 const { Quiz, Tentativa } = require('../models/Quiz');
 const Pagamento = require('../models/Pagamento');
 const Aluno = require('../models/Aluno');
-const { enviarLicao } = require('../services/twilioService');
+const { enviarLicao } = require('../services/whatsappService');
 
 // ─── CONTEÚDOS ───
 const conteudosRouter = express.Router();

@@ -1,26 +1,36 @@
-const twilio = require('twilio');
-
-const client = twilio(
-  process.env.TWILIO_ACCOUNT_SID,
-  process.env.TWILIO_AUTH_TOKEN
-);
-
-const FROM = process.env.TWILIO_WHATSAPP_NUMBER; // whatsapp:+244923000000
+// Envio de mensagens via WhatsApp Cloud API (Meta)
+const GRAPH_API_VERSION = 'v21.0';
+const PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
+const ACCESS_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
+const API_URL = `https://graph.facebook.com/${GRAPH_API_VERSION}/${PHONE_NUMBER_ID}/messages`;
 
 /**
  * Envia mensagem WhatsApp simples
  */
 const enviarMensagem = async (para, corpo) => {
   try {
-    const msg = await client.messages.create({
-      from: FROM,
-      to: `whatsapp:${para}`,
-      body: corpo
+    const to = para.replace(/^\+/, ''); // a Cloud API espera o número sem "+"
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${ACCESS_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to,
+        type: 'text',
+        text: { body: corpo }
+      })
     });
-    console.log(`📤 WhatsApp enviado para ${para} | SID: ${msg.sid}`);
-    return msg;
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+
+    console.log(`📤 WhatsApp enviado para ${para} | ID: ${data.messages?.[0]?.id}`);
+    return data;
   } catch (err) {
-    console.error(`❌ Erro Twilio para ${para}:`, err.message);
+    console.error(`❌ Erro WhatsApp (Meta) para ${para}:`, err.message);
     throw err;
   }
 };
@@ -106,8 +116,7 @@ const enviarLembretePagamento = async (para, nomeAluno, valor, plano) => {
  */
 const alertarAdmin = async (mensagem) => {
   if (!process.env.ADMIN_WHATSAPP) return;
-  const adminNum = process.env.ADMIN_WHATSAPP.replace('whatsapp:', '');
-  return enviarMensagem(adminNum, `🤖 *EduBot Admin Alert*\n\n${mensagem}`);
+  return enviarMensagem(process.env.ADMIN_WHATSAPP, `🤖 *EduBot Admin Alert*\n\n${mensagem}`);
 };
 
 module.exports = {

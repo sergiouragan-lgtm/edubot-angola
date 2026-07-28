@@ -10,7 +10,7 @@ Plataforma de reforço escolar via WhatsApp para alunos da 6ª à 10ª Classe em
 |--------|-----------|
 | Servidor | Node.js + Express |
 | Base de dados | MongoDB + Mongoose |
-| WhatsApp | Twilio WhatsApp API |
+| WhatsApp | Meta WhatsApp Cloud API |
 | Inteligência Artificial | Anthropic Claude |
 | Autenticação | JWT (30 dias) |
 | Agendador | node-schedule |
@@ -23,7 +23,7 @@ Plataforma de reforço escolar via WhatsApp para alunos da 6ª à 10ª Classe em
 ### 1. Pré-requisitos
 - Node.js v18+
 - MongoDB local ou Atlas
-- Conta Twilio com WhatsApp activado
+- Conta Meta for Developers com uma App WhatsApp configurada
 - Chave de API Anthropic
 
 ### 2. Instalar dependências
@@ -113,8 +113,9 @@ GET    /api/pagamentos/resumo   KPIs financeiros
 GET    /api/dashboard/stats     KPIs gerais + ranking
 ```
 
-### Webhook (Twilio)
+### Webhook (Meta WhatsApp Cloud API)
 ```
+GET    /webhook/whatsapp        Verificação do webhook (usado pela Meta ao configurar)
 POST   /webhook/whatsapp        Receber mensagens WhatsApp
 ```
 
@@ -162,13 +163,16 @@ Aluno Existente:
 
 ---
 
-## 🔧 Configuração Twilio WhatsApp
+## 🔧 Configuração WhatsApp Cloud API (Meta)
 
-1. Acede a [twilio.com](https://twilio.com)
-2. Ativa o WhatsApp Business no teu número angolano
-3. Em **Messaging → WhatsApp → Senders**, regista o teu número
-4. Define o Webhook URL: `https://teu-dominio.ao/webhook/whatsapp`
-5. Método: **HTTP POST**
+1. Acede a [developers.facebook.com](https://developers.facebook.com) e cria uma App do tipo "Business"
+2. Adiciona o produto **WhatsApp** à App
+3. Em **WhatsApp → API Setup**, copia o `Phone Number ID` (número de teste grátis para começar) e gera um `Access Token`
+4. Em **WhatsApp → Configuration**, define o **Webhook**:
+   - Callback URL: `https://teu-dominio.ao/webhook/whatsapp`
+   - Verify Token: o mesmo valor que puseres em `WHATSAPP_VERIFY_TOKEN`
+   - Subscreve o campo `messages`
+5. Para produção (número próprio, não o de teste), regista o teu número angolano em **WhatsApp → API Setup → Add phone number** e segue a verificação do Business Manager
 
 ---
 
@@ -191,7 +195,7 @@ edubot-backend/
 │   ├── controllers/
 │   │   └── botController.js   # Lógica WhatsApp (800+ linhas)
 │   ├── services/
-│   │   ├── twilioService.js   # Envio de mensagens WhatsApp
+│   │   ├── whatsappService.js # Envio de mensagens WhatsApp (Meta Cloud API)
 │   │   └── aiService.js       # Tutor IA + geração de lições (Claude)
 │   ├── routes/
 │   │   ├── auth.js            # Login admin
@@ -200,7 +204,7 @@ edubot-backend/
 │   │   ├── quizzes.js         # CRUD quizzes
 │   │   ├── pagamentos.js      # Gestão pagamentos
 │   │   ├── dashboard.js       # KPIs
-│   │   └── webhook.js         # Webhook Twilio
+│   │   └── webhook.js         # Webhook Meta (verificação GET + mensagens POST)
 │   ├── jobs/
 │   │   └── scheduler.js       # Agendador automático
 │   └── utils/

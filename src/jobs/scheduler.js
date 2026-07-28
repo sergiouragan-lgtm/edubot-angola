@@ -1,7 +1,7 @@
 const schedule = require('node-schedule');
 const Aluno = require('../models/Aluno');
 const Conteudo = require('../models/Conteudo');
-const { enviarLicao, enviarLembretePagamento, enviarRelatorioEncarregado, alertarAdmin } = require('../services/twilioService');
+const { enviarLicao, enviarLembretePagamento, enviarRelatorioEncarregado, alertarAdmin } = require('../services/whatsappService');
 
 const startScheduler = () => {
   console.log('⏰ Agendador de lições iniciado');
@@ -153,6 +153,6 @@ const startScheduler = () => {
 };
 
 // importar enviarMensagem para o ranking
-const { enviarMensagem } = require('../services/twilioService');
+const { enviarMensagem } = require('../services/whatsappService');
 
 module.exports = { startScheduler };
